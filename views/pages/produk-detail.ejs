@@ -1,0 +1,103 @@
+<%- include('../layouts/header') %>
+
+<main class="main-content">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Detail Produk</h1>
+            <p class="breadcrumb">Home / Produk / <%= produk.nama_produk %></p>
+        </div>
+
+        <div class="card-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Informasi Produk</div>
+                </div>
+                <table style="width: 100%;">
+                    <tr>
+                        <td><strong>ID Produk</strong></td>
+                        <td><%= produk.id_produk %></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Nama</strong></td>
+                        <td><%= produk.nama_produk %></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Kategori</strong></td>
+                        <td><%= produk.kategori %></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Harga Beli</strong></td>
+                        <td>Rp <%= produk.harga_beli.toLocaleString('id-ID') %></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Harga Jual</strong></td>
+                        <td>Rp <%= produk.harga_jual.toLocaleString('id-ID') %></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Deskripsi</strong></td>
+                        <td><%= produk.deskripsi || '-' %></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Status Stock</div>
+                    <div class="card-icon <%= produk.status_stock === 'LOW' ? 'danger' : 'success' %>">
+                        <%= produk.status_stock === 'LOW' ? '⚠️' : '✅' %>
+                    </div>
+                </div>
+                <div class="card-value"><%= produk.jumlah_stock %></div>
+                <div class="card-footer">
+                    Stock minimum: <%= produk.stock_minimum %>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container mt-3">
+            <div class="table-header">
+                <h3>Riwayat Pembelian</h3>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Jumlah</th>
+                        <th>Harga Satuan</th>
+                        <th>Total</th>
+                        <th>Supplier</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (riwayat.length > 0) { %>
+                        <% riwayat.forEach(item => { %>
+                            <tr>
+                                <td><%= new Date(item.tanggal_pembelian).toLocaleDateString('id-ID') %></td>
+                                <td><%= item.jumlah %></td>
+                                <td>Rp <%= item.harga_satuan.toLocaleString('id-ID') %></td>
+                                <td>Rp <%= item.total_harga.toLocaleString('id-ID') %></td>
+                                <td><%= item.supplier || '-' %></td>
+                                <td>
+                                    <span class="badge badge-<%= item.status %>">
+                                        <%= item.status %>
+                                    </span>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Belum ada riwayat pembelian</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-3">
+            <a href="/produk" class="btn btn-secondary">Kembali</a>
+        </div>
+    </div>
+</main>
+
+<%- include('../layouts/footer') %>

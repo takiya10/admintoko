@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin Toko - Sistem Manajemen Pembelian dan Stock">
+    <title><%= title %> - Admin Toko</title>
+    
+    <!-- Modern CSS -->
+    <link rel="stylesheet" href="/css/modern-style.css">
+    
+    <!-- Icons (simple emoji fallback, bisa diganti icon library nanti) -->
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="sidebar-logo">
+                    <div class="sidebar-logo-icon">🏪</div>
+                    <span>Admin Toko</span>
+                </a>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <!-- Main Menu -->
+                <div class="nav-section">
+                    <div class="nav-section-title">Menu Utama</div>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="/dashboard" class="nav-link <%= title === 'Dashboard' ? 'active' : '' %>">
+                                <span class="nav-icon">📊</span>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/produk" class="nav-link <%= title.includes('Produk') ? 'active' : '' %>">
+                                <span class="nav-icon">📦</span>
+                                <span>Produk</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/pembelian" class="nav-link <%= title.includes('Pembelian') ? 'active' : '' %>">
+                                <span class="nav-icon">🛒</span>
+                                <span>Pembelian</span>
+                                <% if (typeof pembelian_pending !== 'undefined' && pembelian_pending > 0) { %>
+                                    <span class="nav-badge"><%= pembelian_pending %></span>
+                                <% } %>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/stock" class="nav-link <%= title.includes('Stock') ? 'active' : '' %>">
+                                <span class="nav-icon">📋</span>
+                                <span>Kelola Stock</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="nav-section">
+                    <div class="nav-section-title">Quick Actions</div>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="/produk/create" class="nav-link">
+                                <span class="nav-icon">➕</span>
+                                <span>Tambah Produk</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/pembelian/create" class="nav-link">
+                                <span class="nav-icon">🛍️</span>
+                                <span>Input Pembelian</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Settings -->
+                <div class="nav-section">
+                    <div class="nav-section-title">Pengaturan</div>
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="/admin/settings" class="nav-link">
+                                <span class="nav-icon">⚙️</span>
+                                <span>Pengaturan</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/admin/logout" class="nav-link">
+                                <span class="nav-icon">🚪</span>
+                                <span>Logout</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </aside>
+        
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="btn btn-secondary btn-sm" id="sidebarToggle" style="display: none;">☰</button>
+                    <div>
+                        <h1 class="topbar-title"><%= title %></h1>
+                        <div class="topbar-breadcrumb">
+                            <span>Home</span>
+                            <span>/</span>
+                            <span><%= title %></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="topbar-right">
+                    <!-- Search -->
+                    <div class="topbar-search">
+                        <span class="topbar-search-icon">🔍</span>
+                        <input type="text" placeholder="Cari produk, pembelian...">
+                    </div>
+                    
+                    <!-- User Menu -->
+                    <div class="topbar-user">
+                        <div class="topbar-user-avatar">A</div>
+                        <div>
+                            <div class="topbar-user-name">Admin</div>
+                            <div class="topbar-user-role">Administrator</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Content Area -->
+            <main class="content">

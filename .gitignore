@@ -1,0 +1,7 @@
+node_modules/
+.env
+*.log
+.DS_Store
+# Ignore Markdown; only keep README.md tracked
+*.md
+!README.md

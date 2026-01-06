@@ -1,0 +1,92 @@
+<%- include('../layouts/header') %>
+
+<main class="main-content">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Input Pembelian Baru</h1>
+            <p class="breadcrumb">Home / Pembelian / Input Baru</p>
+        </div>
+
+        <div class="card" style="max-width: 800px; margin: 0 auto;">
+            <form method="POST" action="/pembelian/store">
+                <div class="form-group">
+                    <label class="form-label">Produk <span class="text-danger">*</span></label>
+                    <select name="id_produk" class="form-control" required id="produkSelect">
+                        <option value="">-- Pilih Produk --</option>
+                        <% produk.forEach(item => { %>
+                            <option value="<%= item.id_produk %>" 
+                                    data-harga="<%= item.harga_beli %>">
+                                <%= item.nama_produk %> - <%= item.kategori %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Jumlah <span class="text-danger">*</span></label>
+                    <input type="number" name="jumlah" class="form-control" required min="1" id="jumlahInput">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Harga Satuan (Rp) <span class="text-danger">*</span></label>
+                    <input type="number" name="harga_satuan" class="form-control" required min="0" step="0.01" id="hargaInput">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Total Harga (Rp)</label>
+                    <input type="text" class="form-control" id="totalHarga" readonly style="background: #f1f5f9; font-weight: bold;">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Supplier</label>
+                    <input type="text" name="supplier" class="form-control" placeholder="Nama supplier">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Status <span class="text-danger">*</span></label>
+                    <select name="status" class="form-control" required>
+                        <option value="pending">Pending (Menunggu)</option>
+                        <option value="completed">Completed (Langsung masuk stock)</option>
+                    </select>
+                    <small class="text-muted">
+                        * Pilih "Completed" jika barang langsung masuk. Stock akan otomatis bertambah.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Keterangan</label>
+                    <textarea name="keterangan" class="form-control" rows="3" placeholder="Catatan tambahan (opsional)"></textarea>
+                </div>
+
+                <div class="d-flex gap-2 justify-between">
+                    <a href="/pembelian" class="btn btn-secondary">Batal</a>
+                    <button type="submit" class="btn btn-primary">Simpan Pembelian</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<script>
+// Auto-fill harga beli produk
+document.getElementById('produkSelect').addEventListener('change', function() {
+    const harga = this.options[this.selectedIndex].getAttribute('data-harga');
+    if (harga) {
+        document.getElementById('hargaInput').value = harga;
+        calculateTotal();
+    }
+});
+
+// Calculate total harga
+function calculateTotal() {
+    const jumlah = parseFloat(document.getElementById('jumlahInput').value) || 0;
+    const harga = parseFloat(document.getElementById('hargaInput').value) || 0;
+    const total = jumlah * harga;
+    document.getElementById('totalHarga').value = 'Rp ' + total.toLocaleString('id-ID');
+}
+
+document.getElementById('jumlahInput').addEventListener('input', calculateTotal);
+document.getElementById('hargaInput').addEventListener('input', calculateTotal);
+</script>
+
+<%- include('../layouts/footer') %>

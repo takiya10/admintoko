@@ -1,0 +1,115 @@
+<%- include('../layouts/header') %>
+
+<main class="main-content">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Detail Pembelian #<%= pembelian.id_pembelian %></h1>
+            <p class="breadcrumb">Home / Pembelian / Detail</p>
+        </div>
+
+        <div class="card" style="max-width: 800px; margin: 0 auto;">
+            <h3 class="mb-3">Informasi Pembelian</h3>
+            
+            <table style="width: 100%;">
+                <tr>
+                    <td style="width: 200px;"><strong>ID Pembelian</strong></td>
+                    <td>#<%= pembelian.id_pembelian %></td>
+                </tr>
+                <tr>
+                    <td><strong>Tanggal</strong></td>
+                    <td><%= new Date(pembelian.tanggal_pembelian).toLocaleString('id-ID') %></td>
+                </tr>
+                <tr>
+                    <td><strong>Produk</strong></td>
+                    <td><%= pembelian.nama_produk %> (<%= pembelian.kategori %>)</td>
+                </tr>
+                <tr>
+                    <td><strong>Jumlah</strong></td>
+                    <td><%= pembelian.jumlah %> unit</td>
+                </tr>
+                <tr>
+                    <td><strong>Harga Satuan</strong></td>
+                    <td>Rp <%= pembelian.harga_satuan.toLocaleString('id-ID') %></td>
+                </tr>
+                <tr>
+                    <td><strong>Total Harga</strong></td>
+                    <td><strong style="font-size: 1.2rem;">Rp <%= pembelian.total_harga.toLocaleString('id-ID') %></strong></td>
+                </tr>
+                <tr>
+                    <td><strong>Supplier</strong></td>
+                    <td><%= pembelian.supplier || '-' %></td>
+                </tr>
+                <tr>
+                    <td><strong>Status</strong></td>
+                    <td>
+                        <span class="badge badge-<%= pembelian.status %>" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                            <%= pembelian.status.toUpperCase() %>
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Keterangan</strong></td>
+                    <td><%= pembelian.keterangan || '-' %></td>
+                </tr>
+                
+                <% if (pembelian.status === 'cancelled') { %>
+                <tr>
+                    <td><strong>Dibatalkan Pada</strong></td>
+                    <td><%= pembelian.cancelled_at ? new Date(pembelian.cancelled_at).toLocaleString('id-ID') : '-' %></td>
+                </tr>
+                <tr>
+                    <td><strong>Alasan Cancel</strong></td>
+                    <td class="text-danger"><%= pembelian.cancelled_reason || '-' %></td>
+                </tr>
+                <% } %>
+            </table>
+
+            <div class="mt-3 d-flex gap-2">
+                <a href="/pembelian" class="btn btn-secondary">Kembali</a>
+                
+                <% if (pembelian.status === 'pending') { %>
+                    <form method="POST" action="/pembelian/<%= pembelian.id_pembelian %>/complete" style="display: inline;">
+                        <button type="submit" class="btn btn-success" onclick="return confirm('Konfirmasi pembelian ini sebagai selesai?')">
+                            ✅ Complete Pembelian
+                        </button>
+                    </form>
+                <% } %>
+                
+                <% if (pembelian.status !== 'cancelled') { %>
+                    <button class="btn btn-danger" onclick="showCancelModal()">
+                        ❌ Cancel Pembelian
+                    </button>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal Cancel -->
+<div id="cancelModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 500px; width: 90%;">
+        <h3>Batalkan Pembelian</h3>
+        <form method="POST" action="/pembelian/<%= pembelian.id_pembelian %>/cancel">
+            <div class="form-group">
+                <label class="form-label">Alasan Pembatalan:</label>
+                <textarea name="cancelled_reason" class="form-control" required></textarea>
+            </div>
+            <div class="d-flex gap-2 justify-between">
+                <button type="button" class="btn btn-secondary" onclick="closeCancelModal()">Batal</button>
+                <button type="submit" class="btn btn-danger">Konfirmasi Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function showCancelModal() {
+    document.getElementById('cancelModal').style.display = 'flex';
+}
+
+function closeCancelModal() {
+    document.getElementById('cancelModal').style.display = 'none';
+}
+</script>
+
+<%- include('../layouts/footer') %>

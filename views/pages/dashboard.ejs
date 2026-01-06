@@ -1,0 +1,166 @@
+<%- include('../layouts/header') %>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div>
+                <div class="stat-label">Total Produk</div>
+            </div>
+            <div class="stat-icon">📦</div>
+        </div>
+        <div class="stat-value"><%= summary.total_produk || 0 %></div>
+        <div class="stat-change">Produk terdaftar dalam sistem</div>
+    </div>
+    
+    <div class="stat-card variant-warning">
+        <div class="stat-header">
+            <div>
+                <div class="stat-label">Pembelian Pending</div>
+            </div>
+            <div class="stat-icon">⏳</div>
+        </div>
+        <div class="stat-value"><%= summary.pembelian_pending || 0 %></div>
+        <div class="stat-change">Menunggu konfirmasi</div>
+    </div>
+    
+    <div class="stat-card variant-success">
+        <div class="stat-header">
+            <div>
+                <div class="stat-label">Pembelian Selesai</div>
+            </div>
+            <div class="stat-icon">✅</div>
+        </div>
+        <div class="stat-value"><%= summary.pembelian_completed || 0 %></div>
+        <div class="stat-change">Transaksi berhasil</div>
+    </div>
+    
+    <div class="stat-card variant-danger">
+        <div class="stat-header">
+            <div>
+                <div class="stat-label">Total Nilai Pembelian</div>
+            </div>
+            <div class="stat-icon">💰</div>
+        </div>
+        <div class="stat-value" style="font-size: 1.5rem;">
+            Rp <%= (summary.total_pembelian || 0).toLocaleString('id-ID') %>
+        </div>
+        <div class="stat-change">Total pembelian completed</div>
+    </div>
+</div>
+
+<!-- Alert Stock Rendah -->
+<% if (lowStock.length > 0) { %>
+<div class="alert alert-warning">
+    <span style="font-size: 1.5rem;">⚠️</span>
+    <div>
+        <strong>Perhatian!</strong> Ada <%= lowStock.length %> produk dengan stock rendah yang memerlukan perhatian.
+    </div>
+</div>
+<% } %>
+
+<!-- Grid Layout -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-xl); margin-bottom: var(--spacing-xl);">
+    <!-- Stock Rendah -->
+    <div class="table-card">
+        <div class="table-header">
+            <h3 class="table-title">⚠️ Stock Produk Rendah</h3>
+            <a href="/stock" class="btn btn-sm btn-outline">Lihat Semua</a>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Produk</th>
+                    <th>Stock</th>
+                    <th>Minimum</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (lowStock.length > 0) { %>
+                    <% lowStock.forEach(item => { %>
+                        <tr>
+                            <td>
+                                <div class="fw-medium"><%= item.nama_produk %></div>
+                                <div class="text-muted" style="font-size: 0.75rem;"><%= item.kategori %></div>
+                            </td>
+                            <td><span class="fw-bold text-danger"><%= item.jumlah_stock %></span></td>
+                            <td><%= item.stock_minimum %></td>
+                            <td><span class="badge badge-low">Low Stock</span></td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            Semua stock aman ✅
+                        </td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pembelian Terbaru -->
+    <div class="table-card">
+        <div class="table-header">
+            <h3 class="table-title">🛒 Pembelian Terbaru</h3>
+            <a href="/pembelian" class="btn btn-sm btn-outline">Lihat Semua</a>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Produk</th>
+                    <th>Jumlah</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (recentPurchases.length > 0) { %>
+                    <% recentPurchases.forEach(item => { %>
+                        <tr>
+                            <td>
+                                <div class="fw-medium"><%= item.nama_produk %></div>
+                                <div class="text-muted" style="font-size: 0.75rem;">
+                                    <%= new Date(item.tanggal_pembelian).toLocaleDateString('id-ID') %>
+                                </div>
+                            </td>
+                            <td><%= item.jumlah %></td>
+                            <td class="fw-medium">Rp <%= item.total_harga.toLocaleString('id-ID') %></td>
+                            <td><span class="badge badge-<%= item.status %>"><%= item.status %></span></td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            Belum ada pembelian
+                        </td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="table-card">
+    <div class="table-header">
+        <h3 class="table-title">⚡ Quick Actions</h3>
+    </div>
+    <div style="padding: var(--spacing-xl); display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+        <a href="/produk/create" class="btn btn-primary btn-lg">
+            ➕ Tambah Produk Baru
+        </a>
+        <a href="/pembelian/create" class="btn btn-success btn-lg">
+            🛍️ Input Pembelian
+        </a>
+        <a href="/stock" class="btn btn-outline btn-lg">
+            📋 Kelola Stock
+        </a>
+        <a href="/pembelian?status=pending" class="btn btn-outline btn-lg">
+            ⏳ Lihat Pending
+        </a>
+    </div>
+</div>
+
+<%- include('../layouts/footer') %>

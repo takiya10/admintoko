@@ -1,0 +1,256 @@
+<%- include('../layouts/header') %>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-header-top">
+        <h2 class="page-title">🛒 Kelola Pembelian</h2>
+        <div class="page-actions">
+            <a href="/pembelian/create" class="btn btn-primary">
+                ➕ Input Pembelian Baru
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Alerts -->
+<% if (typeof success !== 'undefined' && success) { %>
+<div class="alert alert-success">
+    <span style="font-size: 1.5rem;">✅</span>
+    <div><strong>Berhasil!</strong> <%= success %></div>
+</div>
+<% } %>
+
+<% if (typeof error !== 'undefined' && error) { %>
+<div class="alert alert-danger">
+    <span style="font-size: 1.5rem;">❌</span>
+    <div><strong>Error!</strong> <%= error %></div>
+</div>
+<% } %>
+
+<!-- Stats -->
+<div class="stats-grid" style="margin-bottom: var(--spacing-xl);">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-label">Total Pembelian</div>
+            <div class="stat-icon">🛒</div>
+        </div>
+        <div class="stat-value"><%= pembelian.length %></div>
+        <div class="stat-change">
+            <% if (filterStatus !== 'all') { %>
+                Filter: <%= filterStatus %>
+            <% } else { %>
+                Semua transaksi
+            <% } %>
+        </div>
+    </div>
+    
+    <div class="stat-card variant-warning">
+        <div class="stat-header">
+            <div class="stat-label">Pending</div>
+            <div class="stat-icon">⏳</div>
+        </div>
+        <div class="stat-value">
+            <%= pembelian.filter(p => p.status === 'pending').length %>
+        </div>
+        <div class="stat-change">Menunggu konfirmasi</div>
+    </div>
+    
+    <div class="stat-card variant-success">
+        <div class="stat-header">
+            <div class="stat-label">Completed</div>
+            <div class="stat-icon">✅</div>
+        </div>
+        <div class="stat-value">
+            <%= pembelian.filter(p => p.status === 'completed').length %>
+        </div>
+        <div class="stat-change">Transaksi selesai</div>
+    </div>
+    
+    <div class="stat-card variant-danger">
+        <div class="stat-header">
+            <div class="stat-label">Cancelled</div>
+            <div class="stat-icon">❌</div>
+        </div>
+        <div class="stat-value">
+            <%= pembelian.filter(p => p.status === 'cancelled').length %>
+        </div>
+        <div class="stat-change">Dibatalkan</div>
+    </div>
+</div>
+
+<!-- Pembelian Table -->
+<div class="table-card">
+    <div class="table-header">
+        <h3 class="table-title">Daftar Pembelian</h3>
+    </div>
+    
+    <!-- Filter Status -->
+    <div style="padding: var(--spacing-md) var(--spacing-lg); border-bottom: 1px solid var(--gray-200); background: var(--gray-50);">
+        <div style="display: flex; align-items: center; gap: var(--spacing-md); flex-wrap: wrap;">
+            <span class="fw-medium" style="color: var(--gray-700);">Filter Status:</span>
+            <a href="/pembelian" class="btn btn-sm <%= filterStatus === 'all' ? 'btn-primary' : 'btn-outline' %>">
+                Semua
+            </a>
+            <a href="/pembelian?status=pending" class="btn btn-sm <%= filterStatus === 'pending' ? 'btn-primary' : 'btn-outline' %>">
+                ⏳ Pending
+            </a>
+            <a href="/pembelian?status=completed" class="btn btn-sm <%= filterStatus === 'completed' ? 'btn-primary' : 'btn-outline' %>">
+                ✅ Completed
+            </a>
+            <a href="/pembelian?status=cancelled" class="btn btn-sm <%= filterStatus === 'cancelled' ? 'btn-primary' : 'btn-outline' %>">
+                ❌ Cancelled
+            </a>
+        </div>
+    </div>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 80px;">ID</th>
+                <th style="width: 120px;">Tanggal</th>
+                <th>Produk</th>
+                <th style="width: 80px;">Jumlah</th>
+                <th style="width: 130px;">Total Harga</th>
+                <th style="width: 150px;">Supplier</th>
+                <th style="width: 100px;">Status</th>
+                <th style="width: 220px;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (pembelian.length > 0) { %>
+                <% pembelian.forEach(item => { %>
+                    <tr>
+                        <td class="fw-medium">#<%= item.id_pembelian %></td>
+                        <td class="text-muted" style="font-size: 0.8125rem;">
+                            <%= new Date(item.tanggal_pembelian).toLocaleDateString('id-ID', { 
+                                day: '2-digit', 
+                                month: 'short', 
+                                year: 'numeric' 
+                            }) %>
+                        </td>
+                        <td>
+                            <div class="fw-medium"><%= item.nama_produk %></div>
+                            <div class="text-muted" style="font-size: 0.75rem;"><%= item.kategori %></div>
+                        </td>
+                        <td class="fw-medium"><%= item.jumlah %> unit</td>
+                        <td class="fw-medium">Rp <%= item.total_harga.toLocaleString('id-ID') %></td>
+                        <td class="text-muted"><%= item.supplier || '-' %></td>
+                        <td>
+                            <span class="badge badge-<%= item.status %>">
+                                <%= item.status %>
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.25rem; flex-wrap: wrap;">
+                                <a href="/pembelian/<%= item.id_pembelian %>" class="btn btn-sm btn-primary">
+                                    👁️ Detail
+                                </a>
+                                
+                                <% if (item.status === 'pending') { %>
+                                    <form method="POST" action="/pembelian/<%= item.id_pembelian %>/complete" style="display: inline;">
+                                        <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Konfirmasi pembelian ini sebagai completed?')">
+                                            ✅ Complete
+                                        </button>
+                                    </form>
+                                <% } %>
+                                
+                                <% if (item.status !== 'cancelled') { %>
+                                    <button class="btn btn-sm btn-danger" onclick="showCancelModal(<%= item.id_pembelian %>, '<%= item.nama_produk %>')">
+                                        ❌ Cancel
+                                    </button>
+                                <% } %>
+                            </div>
+                        </td>
+                    </tr>
+                <% }) %>
+            <% } else { %>
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: var(--spacing-xl); color: var(--gray-600);">
+                        <div style="font-size: 3rem; margin-bottom: var(--spacing-md);">🛒</div>
+                        <div>
+                            <% if (filterStatus === 'all') { %>
+                                Belum ada pembelian. <a href="/pembelian/create" style="color: var(--primary); font-weight: 600;">Input pembelian pertama</a>
+                            <% } else { %>
+                                Tidak ada pembelian dengan status "<%= filterStatus %>". 
+                                <a href="/pembelian" style="color: var(--primary); font-weight: 600;">Lihat semua</a>
+                            <% } %>
+                        </div>
+                    </td>
+                </tr>
+            <% } %>
+        </tbody>
+    </table>
+</div>
+
+<!-- Cancel Modal -->
+<div id="cancelModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; padding: var(--spacing-xl); border-radius: var(--radius-lg); max-width: 500px; width: 90%;">
+        <h3 style="margin-bottom: var(--spacing-md); color: var(--danger);">❌ Batalkan Pembelian</h3>
+        <p style="margin-bottom: var(--spacing-md); color: var(--gray-700);">
+            Apakah Anda yakin ingin membatalkan pembelian: <br>
+            <strong id="pembelianName" style="color: var(--gray-900);"></strong>?
+        </p>
+        
+        <form id="cancelForm" method="POST">
+            <div class="form-group">
+                <label class="form-label">Alasan Pembatalan <span style="color: var(--danger);">*</span></label>
+                <textarea name="cancelled_reason" 
+                          class="form-control" 
+                          required 
+                          rows="4"
+                          placeholder="Contoh: Barang tidak tersedia dari supplier"></textarea>
+                <small class="form-help">Berikan alasan yang jelas untuk pembatalan ini</small>
+            </div>
+            
+            <div class="alert alert-warning">
+                <span style="font-size: 1.2rem;">⚠️</span>
+                <div>
+                    <strong>Perhatian:</strong> Jika pembelian ini sudah completed, stock akan dikurangi kembali (rollback).
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: var(--spacing-md); justify-content: flex-end; margin-top: var(--spacing-lg);">
+                <button type="button" class="btn btn-secondary" onclick="closeCancelModal()">
+                    Batal
+                </button>
+                <button type="submit" class="btn btn-danger">
+                    ❌ Ya, Batalkan Pembelian
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+function showCancelModal(id, productName) {
+    const modal = document.getElementById('cancelModal');
+    const form = document.getElementById('cancelForm');
+    const nameElement = document.getElementById('pembelianName');
+    
+    nameElement.textContent = productName;
+    form.action = '/pembelian/' + id + '/cancel';
+    modal.style.display = 'flex';
+}
+
+function closeCancelModal() {
+    document.getElementById('cancelModal').style.display = 'none';
+    document.getElementById('cancelForm').reset();
+}
+
+// Close modal saat klik di luar
+document.getElementById('cancelModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'cancelModal') {
+        closeCancelModal();
+    }
+});
+
+// Close dengan ESC key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        closeCancelModal();
+    }
+});
+</script>
+
+<%- include('../layouts/footer') %>

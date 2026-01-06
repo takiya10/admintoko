@@ -1,0 +1,208 @@
+<%- include('../layouts/header') %>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-header-top">
+        <h2 class="page-title">📦 Kelola Produk</h2>
+        <div class="page-actions">
+            <a href="/produk/create" class="btn btn-primary">
+                ➕ Tambah Produk Baru
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Alerts -->
+<% if (typeof success !== 'undefined' && success) { %>
+<div class="alert alert-success">
+    <span style="font-size: 1.5rem;">✅</span>
+    <div><strong>Berhasil!</strong> <%= success %></div>
+</div>
+<% } %>
+
+<% if (typeof error !== 'undefined' && error) { %>
+<div class="alert alert-danger">
+    <span style="font-size: 1.5rem;">❌</span>
+    <div><strong>Error!</strong> <%= error %></div>
+</div>
+<% } %>
+
+<!-- Stats -->
+<div class="stats-grid" style="margin-bottom: var(--spacing-xl);">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-label">Total Produk</div>
+            <div class="stat-icon">📦</div>
+        </div>
+        <div class="stat-value"><%= produk.length %></div>
+        <div class="stat-change">Produk terdaftar</div>
+    </div>
+    
+    <div class="stat-card variant-warning">
+        <div class="stat-header">
+            <div class="stat-label">Stock Rendah</div>
+            <div class="stat-icon">⚠️</div>
+        </div>
+        <div class="stat-value">
+            <%= produk.filter(p => p.status_stock === 'LOW').length %>
+        </div>
+        <div class="stat-change">Perlu restocking</div>
+    </div>
+    
+    <div class="stat-card variant-success">
+        <div class="stat-header">
+            <div class="stat-label">Kategori</div>
+            <div class="stat-icon">📋</div>
+        </div>
+        <div class="stat-value">
+            <%= [...new Set(produk.map(p => p.kategori))].length %>
+        </div>
+        <div class="stat-change">Kategori berbeda</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-label">Total Stock</div>
+            <div class="stat-icon">📊</div>
+        </div>
+        <div class="stat-value">
+            <%= produk.reduce((sum, p) => sum + (p.jumlah_stock || 0), 0) %>
+        </div>
+        <div class="stat-change">Total unit</div>
+    </div>
+</div>
+
+<!-- Products Table -->
+<div class="table-card">
+    <div class="table-header">
+        <h3 class="table-title">Daftar Produk</h3>
+        <div style="display: flex; gap: var(--spacing-sm);">
+            <a href="/stock" class="btn btn-sm btn-outline">
+                📋 Kelola Stock
+            </a>
+            <a href="/produk/create" class="btn btn-sm btn-primary">
+                ➕ Tambah Produk
+            </a>
+        </div>
+    </div>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 50px;">ID</th>
+                <th>Produk</th>
+                <th style="width: 120px;">Harga Beli</th>
+                <th style="width: 120px;">Harga Jual</th>
+                <th style="width: 100px;">Profit</th>
+                <th style="width: 80px;">Stock</th>
+                <th style="width: 100px;">Status</th>
+                <th style="width: 200px;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (produk.length > 0) { %>
+                <% produk.forEach(item => { %>
+                    <% 
+                        const profit = item.harga_jual - item.harga_beli;
+                        const profitPercent = ((profit / item.harga_beli) * 100).toFixed(1);
+                    %>
+                    <tr>
+                        <td class="fw-medium">#<%= item.id_produk %></td>
+                        <td>
+                            <div class="fw-medium"><%= item.nama_produk %></div>
+                            <div class="text-muted" style="font-size: 0.75rem;"><%= item.kategori %></div>
+                        </td>
+                        <td class="text-muted">Rp <%= item.harga_beli.toLocaleString('id-ID') %></td>
+                        <td class="fw-medium">Rp <%= item.harga_jual.toLocaleString('id-ID') %></td>
+                        <td>
+                            <div class="<%= profit > 0 ? 'text-success' : 'text-danger' %>" style="font-size: 0.75rem;">
+                                <div class="fw-bold">Rp <%= Math.abs(profit).toLocaleString('id-ID') %></div>
+                                <div>(<%= profitPercent %>%)</div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-bold <%= item.status_stock === 'LOW' ? 'text-danger' : 'text-success' %>">
+                                <%= item.jumlah_stock %>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge badge-<%= item.status_stock === 'LOW' ? 'low' : 'ok' %>">
+                                <%= item.status_stock %>
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.25rem; flex-wrap: wrap;">
+                                <a href="/produk/<%= item.id_produk %>" class="btn btn-sm btn-primary">
+                                    👁️ Detail
+                                </a>
+                                <a href="/produk/<%= item.id_produk %>/edit" class="btn btn-sm btn-outline">
+                                    ✏️ Edit
+                                </a>
+                                <button class="btn btn-sm btn-danger" onclick="confirmDelete(<%= item.id_produk %>, '<%= item.nama_produk %>')">
+                                    🗑️ Hapus
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                <% }) %>
+            <% } else { %>
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: var(--spacing-xl); color: var(--gray-600);">
+                        <div style="font-size: 3rem; margin-bottom: var(--spacing-md);">📦</div>
+                        <div>Belum ada produk. <a href="/produk/create" style="color: var(--primary); font-weight: 600;">Tambah produk pertama</a></div>
+                    </td>
+                </tr>
+            <% } %>
+        </tbody>
+    </table>
+</div>
+
+<!-- Delete Modal -->
+<div id="deleteModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; padding: var(--spacing-xl); border-radius: var(--radius-lg); max-width: 500px; width: 90%;">
+        <h3 style="margin-bottom: var(--spacing-md); color: var(--danger);">⚠️ Konfirmasi Hapus</h3>
+        <p style="margin-bottom: var(--spacing-lg); color: var(--gray-700);">
+            Apakah Anda yakin ingin menghapus produk: <br>
+            <strong id="productName" style="color: var(--gray-900);"></strong>?
+        </p>
+        <p style="margin-bottom: var(--spacing-lg); padding: var(--spacing-md); background: var(--gray-100); border-radius: var(--radius-md); font-size: 0.875rem;">
+            ⚠️ <strong>Perhatian:</strong> Menghapus produk akan menghapus semua data terkait (stock, riwayat pembelian). Tindakan ini tidak dapat dibatalkan!
+        </p>
+        <form id="deleteForm" method="POST">
+            <div style="display: flex; gap: var(--spacing-md); justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">
+                    Batal
+                </button>
+                <button type="submit" class="btn btn-danger">
+                    🗑️ Ya, Hapus Produk
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+function confirmDelete(id, name) {
+    const modal = document.getElementById('deleteModal');
+    const form = document.getElementById('deleteForm');
+    const nameElement = document.getElementById('productName');
+    
+    nameElement.textContent = name;
+    form.action = '/produk/' + id + '/delete';
+    modal.style.display = 'flex';
+}
+
+function closeDeleteModal() {
+    document.getElementById('deleteModal').style.display = 'none';
+}
+
+// Close modal saat klik di luar
+document.getElementById('deleteModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'deleteModal') {
+        closeDeleteModal();
+    }
+});
+</script>
+
+<%- include('../layouts/footer') %>

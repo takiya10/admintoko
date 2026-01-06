@@ -1,0 +1,257 @@
+<%- include('../layouts/header') %>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-header-top">
+        <h2 class="page-title">
+            <%= action === 'create' ? '➕ Tambah Produk Baru' : '✏️ Edit Produk' %>
+        </h2>
+    </div>
+</div>
+
+<!-- Form Card -->
+<div class="table-card" style="max-width: 900px;">
+    <div class="table-header">
+        <h3 class="table-title">Form Produk</h3>
+    </div>
+    
+    <div style="padding: var(--spacing-xl);">
+        <form method="POST" action="<%= action === 'create' ? '/produk/store' : '/produk/' + produk.id_produk + '/update' %>">
+            
+            <!-- Informasi Dasar -->
+            <div style="margin-bottom: var(--spacing-xl);">
+                <h4 style="margin-bottom: var(--spacing-md); color: var(--gray-700); font-size: 1rem;">
+                    📋 Informasi Dasar
+                </h4>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-lg);">
+                    <!-- Nama Produk -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Nama Produk <span style="color: var(--danger);">*</span>
+                        </label>
+                        <input type="text" 
+                               name="nama_produk" 
+                               class="form-control" 
+                               required 
+                               value="<%= produk.nama_produk || '' %>"
+                               placeholder="Contoh: Indomie Goreng">
+                    </div>
+                    
+                    <!-- Kategori -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Kategori <span style="color: var(--danger);">*</span>
+                        </label>
+                        <select name="kategori" class="form-control" required>
+                            <option value="">-- Pilih Kategori --</option>
+                            <option value="Makanan" <%= produk.kategori === 'Makanan' ? 'selected' : '' %>>Makanan</option>
+                            <option value="Minuman" <%= produk.kategori === 'Minuman' ? 'selected' : '' %>>Minuman</option>
+                            <option value="Kebutuhan Rumah" <%= produk.kategori === 'Kebutuhan Rumah' ? 'selected' : '' %>>Kebutuhan Rumah</option>
+                            <option value="Elektronik" <%= produk.kategori === 'Elektronik' ? 'selected' : '' %>>Elektronik</option>
+                            <option value="Pakaian" <%= produk.kategori === 'Pakaian' ? 'selected' : '' %>>Pakaian</option>
+                            <option value="Lainnya" <%= produk.kategori === 'Lainnya' ? 'selected' : '' %>>Lainnya</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Informasi Harga -->
+            <div style="margin-bottom: var(--spacing-xl);">
+                <h4 style="margin-bottom: var(--spacing-md); color: var(--gray-700); font-size: 1rem;">
+                    💰 Informasi Harga
+                </h4>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--spacing-lg);">
+                    <!-- Harga Beli -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Harga Beli (Rp) <span style="color: var(--danger);">*</span>
+                        </label>
+                        <input type="number" 
+                               name="harga_beli" 
+                               class="form-control" 
+                               required 
+                               min="0" 
+                               step="0.01"
+                               value="<%= produk.harga_beli || '' %>"
+                               placeholder="2500">
+                        <small class="form-help">Harga modal/pembelian</small>
+                    </div>
+                    
+                    <!-- Harga Jual -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Harga Jual (Rp) <span style="color: var(--danger);">*</span>
+                        </label>
+                        <input type="number" 
+                               name="harga_jual" 
+                               class="form-control" 
+                               required 
+                               min="0" 
+                               step="0.01"
+                               value="<%= produk.harga_jual || '' %>"
+                               placeholder="3000"
+                               id="hargaJual">
+                        <small class="form-help">Harga untuk dijual</small>
+                    </div>
+                    
+                    <!-- Profit Margin (Auto-calculate) -->
+                    <div class="form-group">
+                        <label class="form-label">Profit Margin</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="profitMargin"
+                               readonly
+                               style="background: var(--gray-100); font-weight: 600;">
+                        <small class="form-help text-success">Keuntungan per unit</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stock (Hanya untuk Create) -->
+            <% if (action === 'create') { %>
+            <div style="margin-bottom: var(--spacing-xl);">
+                <h4 style="margin-bottom: var(--spacing-md); color: var(--gray-700); font-size: 1rem;">
+                    📦 Informasi Stock Awal
+                </h4>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-lg);">
+                    <!-- Stock Awal -->
+                    <div class="form-group">
+                        <label class="form-label">Stock Awal</label>
+                        <input type="number" 
+                               name="stock_awal" 
+                               class="form-control" 
+                               min="0" 
+                               value="0"
+                               placeholder="0">
+                        <small class="form-help">Jumlah stock saat pertama kali dibuat</small>
+                    </div>
+                    
+                    <!-- Stock Minimum -->
+                    <div class="form-group">
+                        <label class="form-label">Stock Minimum</label>
+                        <input type="number" 
+                               name="stock_minimum" 
+                               class="form-control" 
+                               min="0" 
+                               value="5"
+                               placeholder="5">
+                        <small class="form-help">Batas minimum untuk alert</small>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info" style="margin-top: var(--spacing-md);">
+                    <span style="font-size: 1.2rem;">💡</span>
+                    <div>
+                        <strong>Tips:</strong> Stock bisa dikelola di menu "Kelola Stock" atau via "Input Pembelian"
+                    </div>
+                </div>
+            </div>
+            <% } else { %>
+            <div class="alert alert-info" style="margin-bottom: var(--spacing-xl);">
+                <span style="font-size: 1.2rem;">ℹ️</span>
+                <div>
+                    Stock dikelola di halaman <a href="/stock" style="color: var(--primary); font-weight: 600;">Kelola Stock</a>
+                </div>
+            </div>
+            <% } %>
+            
+            <!-- Deskripsi -->
+            <div style="margin-bottom: var(--spacing-xl);">
+                <h4 style="margin-bottom: var(--spacing-md); color: var(--gray-700); font-size: 1rem;">
+                    📝 Deskripsi
+                </h4>
+                
+                <div class="form-group">
+                    <label class="form-label">Deskripsi Produk</label>
+                    <textarea name="deskripsi" 
+                              class="form-control" 
+                              rows="4"
+                              placeholder="Deskripsi singkat tentang produk (opsional)"><%= produk.deskripsi || '' %></textarea>
+                    <small class="form-help">Informasi tambahan tentang produk</small>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: var(--spacing-md); justify-content: flex-end; padding-top: var(--spacing-lg); border-top: 1px solid var(--gray-200);">
+                <a href="/produk" class="btn btn-secondary">
+                    ← Batal
+                </a>
+                <button type="reset" class="btn btn-outline">
+                    🔄 Reset Form
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <%= action === 'create' ? '💾 Simpan Produk' : '✅ Update Produk' %>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+// Calculate Profit Margin
+function calculateProfit() {
+    const hargaBeli = parseFloat(document.querySelector('[name="harga_beli"]').value) || 0;
+    const hargaJual = parseFloat(document.querySelector('[name="harga_jual"]').value) || 0;
+    const profitMarginInput = document.getElementById('profitMargin');
+    
+    if (hargaBeli > 0 && hargaJual > 0) {
+        const profit = hargaJual - hargaBeli;
+        const marginPercent = ((profit / hargaBeli) * 100).toFixed(2);
+        
+        if (profit > 0) {
+            profitMarginInput.value = `Rp ${profit.toLocaleString('id-ID')} (${marginPercent}%)`;
+            profitMarginInput.style.color = 'var(--success)';
+        } else if (profit < 0) {
+            profitMarginInput.value = `Rugi Rp ${Math.abs(profit).toLocaleString('id-ID')}`;
+            profitMarginInput.style.color = 'var(--danger)';
+        } else {
+            profitMarginInput.value = 'Rp 0 (0%)';
+            profitMarginInput.style.color = 'var(--gray-600)';
+        }
+    } else {
+        profitMarginInput.value = '-';
+        profitMarginInput.style.color = 'var(--gray-600)';
+    }
+}
+
+// Event listeners
+document.querySelector('[name="harga_beli"]').addEventListener('input', calculateProfit);
+document.querySelector('[name="harga_jual"]').addEventListener('input', calculateProfit);
+
+// Calculate on page load (for edit mode)
+window.addEventListener('load', calculateProfit);
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const hargaBeli = parseFloat(document.querySelector('[name="harga_beli"]').value);
+    const hargaJual = parseFloat(document.querySelector('[name="harga_jual"]').value);
+    
+    if (hargaBeli <= 0) {
+        e.preventDefault();
+        alert('Harga beli harus lebih dari 0');
+        return false;
+    }
+    
+    if (hargaJual <= 0) {
+        e.preventDefault();
+        alert('Harga jual harus lebih dari 0');
+        return false;
+    }
+    
+    if (hargaJual < hargaBeli) {
+        const confirm = window.confirm('Peringatan: Harga jual lebih rendah dari harga beli.\nAnda akan merugi!\n\nLanjutkan?');
+        if (!confirm) {
+            e.preventDefault();
+            return false;
+        }
+    }
+    
+    return true;
+});
+</script>
+
+<%- include('../layouts/footer') %>

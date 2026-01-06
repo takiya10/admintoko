@@ -1,0 +1,294 @@
+<%- include('../layouts/header') %>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="page-header-top">
+        <h2 class="page-title">📋 Kelola Stock</h2>
+        <div class="page-actions">
+            <a href="/produk/create" class="btn btn-primary">
+                ➕ Tambah Produk Baru
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Alerts -->
+<% if (typeof success !== 'undefined' && success) { %>
+<div class="alert alert-success">
+    <span style="font-size: 1.5rem;">✅</span>
+    <div><strong>Berhasil!</strong> <%= success %></div>
+</div>
+<% } %>
+
+<% if (typeof error !== 'undefined' && error) { %>
+<div class="alert alert-danger">
+    <span style="font-size: 1.5rem;">❌</span>
+    <div><strong>Error!</strong> <%= error %></div>
+</div>
+<% } %>
+
+<!-- Info Cards -->
+<div class="stats-grid" style="margin-bottom: var(--spacing-xl);">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-label">Total Produk</div>
+            <div class="stat-icon">📦</div>
+        </div>
+        <div class="stat-value"><%= produk.length %></div>
+        <div class="stat-change">Produk dalam sistem</div>
+    </div>
+    
+    <div class="stat-card variant-warning">
+        <div class="stat-header">
+            <div class="stat-label">Stock Rendah</div>
+            <div class="stat-icon">⚠️</div>
+        </div>
+        <div class="stat-value">
+            <%= produk.filter(p => p.status_stock === 'LOW').length %>
+        </div>
+        <div class="stat-change">Perlu perhatian</div>
+    </div>
+    
+    <div class="stat-card variant-success">
+        <div class="stat-header">
+            <div class="stat-label">Stock Aman</div>
+            <div class="stat-icon">✅</div>
+        </div>
+        <div class="stat-value">
+            <%= produk.filter(p => p.status_stock === 'OK').length %>
+        </div>
+        <div class="stat-change">Stock memadai</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-label">Total Stock</div>
+            <div class="stat-icon">📊</div>
+        </div>
+        <div class="stat-value">
+            <%= produk.reduce((sum, p) => sum + (p.jumlah_stock || 0), 0) %>
+        </div>
+        <div class="stat-change">Total unit</div>
+    </div>
+</div>
+
+<!-- Info Box -->
+<div class="table-card" style="margin-bottom: var(--spacing-xl);">
+    <div style="padding: var(--spacing-lg); background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: white;">
+        <div style="display: flex; align-items: flex-start; gap: var(--spacing-md);">
+            <span style="font-size: 2rem;">💡</span>
+            <div>
+                <h3 style="margin-bottom: var(--spacing-xs); font-size: 1.125rem;">Cara Update Stock</h3>
+                <p style="margin: 0; opacity: 0.95; line-height: 1.6;">
+                    <strong>Set Stock:</strong> Langsung tentukan jumlah stock (contoh: set jadi 100)<br>
+                    <strong>Adjust Stock:</strong> Tambah/kurang dari stock saat ini (contoh: +20 atau -10)
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stock Table -->
+<div class="table-card">
+    <div class="table-header">
+        <h3 class="table-title">Daftar Stock Produk</h3>
+        <div style="display: flex; gap: var(--spacing-sm);">
+            <button class="btn btn-sm btn-outline" onclick="showAllForms()">
+                📝 Update Semua
+            </button>
+            <button class="btn btn-sm btn-outline" onclick="hideAllForms()">
+                ✖️ Tutup Form
+            </button>
+        </div>
+    </div>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 50px;">ID</th>
+                <th>Produk</th>
+                <th style="width: 120px;">Stock Saat Ini</th>
+                <th style="width: 120px;">Stock Min</th>
+                <th style="width: 100px;">Status</th>
+                <th style="width: 150px;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% produk.forEach((item, index) => { %>
+                <!-- Row Data -->
+                <tr id="row-<%= item.id_produk %>" class="<%= item.status_stock === 'LOW' ? 'table-row-warning' : '' %>">
+                    <td class="fw-medium">#<%= item.id_produk %></td>
+                    <td>
+                        <div class="fw-medium"><%= item.nama_produk %></div>
+                        <div class="text-muted" style="font-size: 0.75rem;"><%= item.kategori %></div>
+                    </td>
+                    <td>
+                        <span class="fw-bold <%= item.status_stock === 'LOW' ? 'text-danger' : 'text-success' %>" style="font-size: 1.125rem;">
+                            <%= item.jumlah_stock %>
+                        </span>
+                    </td>
+                    <td class="text-muted"><%= item.stock_minimum %></td>
+                    <td>
+                        <span class="badge badge-<%= item.status_stock === 'LOW' ? 'low' : 'ok' %>">
+                            <%= item.status_stock %>
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 0.25rem;">
+                            <button class="btn btn-sm btn-primary" onclick="toggleForm(<%= item.id_produk %>)">
+                                ✏️ Edit
+                            </button>
+                            <a href="/produk/<%= item.id_produk %>" class="btn btn-sm btn-outline">
+                                👁️ Detail
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                
+                <!-- Row Form (Hidden by default) -->
+                <tr id="form-<%= item.id_produk %>" style="display: none; background: var(--gray-50);">
+                    <td colspan="6" style="padding: var(--spacing-lg);">
+                        <div style="border-left: 3px solid var(--primary); padding-left: var(--spacing-lg);">
+                            <h4 style="margin-bottom: var(--spacing-md); color: var(--gray-700);">
+                                Update Stock: <%= item.nama_produk %>
+                            </h4>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-xl);">
+                                <!-- Form Set Stock -->
+                                <form method="POST" action="/stock/update" style="border: 1px solid var(--gray-300); padding: var(--spacing-md); border-radius: var(--radius-md); background: white;">
+                                    <input type="hidden" name="id_produk" value="<%= item.id_produk %>">
+                                    
+                                    <div style="margin-bottom: var(--spacing-sm);">
+                                        <strong style="color: var(--primary);">📝 Set Stock Langsung</strong>
+                                    </div>
+                                    
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-sm); margin-bottom: var(--spacing-md);">
+                                        <div>
+                                            <label class="form-label" style="font-size: 0.75rem;">Jumlah Stock</label>
+                                            <input type="number" 
+                                                   name="jumlah_stock" 
+                                                   class="form-control" 
+                                                   value="<%= item.jumlah_stock %>" 
+                                                   min="0"
+                                                   required>
+                                        </div>
+                                        <div>
+                                            <label class="form-label" style="font-size: 0.75rem;">Stock Minimum</label>
+                                            <input type="number" 
+                                                   name="stock_minimum" 
+                                                   class="form-control" 
+                                                   value="<%= item.stock_minimum %>" 
+                                                   min="0"
+                                                   required>
+                                        </div>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">
+                                        💾 Set Stock
+                                    </button>
+                                </form>
+                                
+                                <!-- Form Adjust Stock -->
+                                <form method="POST" action="/stock/adjust" style="border: 1px solid var(--gray-300); padding: var(--spacing-md); border-radius: var(--radius-md); background: white;">
+                                    <input type="hidden" name="id_produk" value="<%= item.id_produk %>">
+                                    
+                                    <div style="margin-bottom: var(--spacing-sm);">
+                                        <strong style="color: var(--success);">⚡ Adjust Stock</strong>
+                                    </div>
+                                    
+                                    <div style="margin-bottom: var(--spacing-md);">
+                                        <label class="form-label" style="font-size: 0.75rem;">
+                                            Adjustment (+ untuk tambah, - untuk kurang)
+                                        </label>
+                                        <input type="number" 
+                                               name="adjustment" 
+                                               class="form-control" 
+                                               placeholder="Contoh: +20 atau -10"
+                                               required>
+                                        <small class="form-help">
+                                            Stock sekarang: <strong><%= item.jumlah_stock %></strong>
+                                        </small>
+                                    </div>
+                                    
+                                    <div style="margin-bottom: var(--spacing-md);">
+                                        <label class="form-label" style="font-size: 0.75rem;">Keterangan</label>
+                                        <input type="text" 
+                                               name="keterangan" 
+                                               class="form-control" 
+                                               placeholder="Contoh: Stock opname">
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-success btn-sm" style="width: 100%;">
+                                        ⚡ Adjust Stock
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <div style="margin-top: var(--spacing-md); text-align: right;">
+                                <button class="btn btn-sm btn-secondary" onclick="toggleForm(<%= item.id_produk %>)">
+                                    Tutup
+                                </button>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+    
+    <% if (produk.length === 0) { %>
+    <div style="padding: var(--spacing-xl); text-align: center; color: var(--gray-600);">
+        <div style="font-size: 3rem; margin-bottom: var(--spacing-md);">📦</div>
+        <div>Belum ada produk. <a href="/produk/create" style="color: var(--primary); font-weight: 600;">Tambah produk pertama</a></div>
+    </div>
+    <% } %>
+</div>
+
+<!-- JavaScript -->
+<script>
+// Toggle form untuk satu produk
+function toggleForm(id) {
+    const formRow = document.getElementById('form-' + id);
+    if (formRow.style.display === 'none') {
+        formRow.style.display = 'table-row';
+    } else {
+        formRow.style.display = 'none';
+    }
+}
+
+// Show all forms
+function showAllForms() {
+    const forms = document.querySelectorAll('[id^="form-"]');
+    forms.forEach(form => {
+        form.style.display = 'table-row';
+    });
+}
+
+// Hide all forms
+function hideAllForms() {
+    const forms = document.querySelectorAll('[id^="form-"]');
+    forms.forEach(form => {
+        form.style.display = 'none';
+    });
+}
+
+// Highlight low stock rows
+window.addEventListener('load', () => {
+    const lowStockRows = document.querySelectorAll('.table-row-warning');
+    lowStockRows.forEach(row => {
+        row.style.backgroundColor = '#fef3c7';
+    });
+});
+</script>
+
+<style>
+.table-row-warning {
+    background-color: #fef3c7;
+}
+
+.table-row-warning:hover {
+    background-color: #fde68a !important;
+}
+</style>
+
+<%- include('../layouts/footer') %>
