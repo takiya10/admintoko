@@ -2,7 +2,7 @@
 
 Aplikasi manajemen pembelian dan stok dengan tampilan dashboard modern (sudah aktif secara default).
 
-![Dashboard Modern](docs/screenshots/dashboard-modern.png)
+![Dashboard Modern](docs/screenshots/dashboard-modern.jpg)
 
 ## Fitur Utama
 - Dashboard: ringkasan KPI, pembelian terbaru, stok rendah.
